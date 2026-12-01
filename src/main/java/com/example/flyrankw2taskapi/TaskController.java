@@ -2,13 +2,12 @@ package com.example.flyrankw2taskapi;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 @RestController
 public class TaskController {
@@ -18,6 +17,9 @@ public class TaskController {
             new Task(2L, "Build first CRUD API", false),
             new Task(3L, "Push project to GitHub", false)
     ));
+
+    private final AtomicLong nextId = new AtomicLong(4); //start 4
+
 
     @GetMapping("/")
     public Map<String, Object> root() {
@@ -48,4 +50,21 @@ public class TaskController {
                         .status(HttpStatus.NOT_FOUND)
                         .body(Map.of("error", "Task " + id + " not found")));
     }
+
+    @PostMapping("/tasks")
+    public ResponseEntity<?> createTask(@RequestBody(required = false) CreateTaskRequest request) {
+        if (request == null || request.title() == null || request.title().isBlank()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Title is required and cannot be empty"));
+        }
+
+        Task newTask = new Task(nextId.getAndIncrement(), request.title().trim(), false);
+        tasks.add(newTask);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(newTask);
+    }
+
 }
