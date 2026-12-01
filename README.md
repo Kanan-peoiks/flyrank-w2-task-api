@@ -64,7 +64,7 @@ Interactive API documentation is available at `http://localhost:8080/docs`. Belo
 ![Root and Health Endpoints](screenshots/img_1.png)
 
 ### 2. List All Tasks (`GET /tasks`)
-![Get All Tasks](screenshots/imgg.png)
+![Get All Tasks](screenshots/img.png)
 
 ### 3. Get Single Task (`GET /tasks/{id}`)
 ![Get Task By ID](screenshots/img_2.png)
