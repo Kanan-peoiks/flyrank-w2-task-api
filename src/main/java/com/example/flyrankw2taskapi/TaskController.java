@@ -67,4 +67,46 @@ public class TaskController {
                 .body(newTask);
     }
 
+    @PutMapping("/tasks/{id}")
+    public ResponseEntity<?> updateTask(@PathVariable Long id,
+                                        @RequestBody(required = false) UpdateTaskRequest request) {
+        if (request == null || (request.title() == null && request.done() == null)) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "At least title or done must be provided"));
+        }
+        if (request.title() != null && request.title().isBlank()) {
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", "Title cannot be empty"));
+        }
+
+        for (Task task : tasks) {
+            if (task.getId().equals(id)) {
+                if (request.title() != null) {
+                    task.setTitle(request.title().trim());
+                }
+                if (request.done() != null) {
+                    task.setDone(request.done());
+                }
+                return ResponseEntity.ok(task);
+            }
+        }
+
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "Task " + id + " not found"));
+    }
+
+    @DeleteMapping("/tasks/{id}")
+    public ResponseEntity<?> deleteTask(@PathVariable Long id) {
+        boolean removed = tasks.removeIf(task -> task.getId().equals(id));
+        if(!removed) {
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("error", "Task" + id + "not_found"));
+        }
+        return ResponseEntity.noContent().build();
+    }
+
 }
